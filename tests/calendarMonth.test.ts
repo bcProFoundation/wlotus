@@ -112,8 +112,6 @@ describe('calendarMonth', () => {
     expect(today.lunar.day).toBe(26);
     expect(today.lunar.month).toBe(10);
     expect(memorialOnYmd(qua, today, 'vi')).toBe(false);
-    const gio = dec.find(d => d.ymd === '2026-11-28');
-    // Nov grid may not include 28 when viewing December — check Nov month.
     const nov = buildSolarMonthGrid(2026, 11, 'vi', new Date(2026, 10, 1));
     const lunarHit = nov.find(d => d.ymd === '2026-11-28')!;
     expect(lunarHit.lunar.day).toBe(20);
