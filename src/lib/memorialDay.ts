@@ -24,21 +24,38 @@ export function lunarTimeZoneHours(locale: string): 7 | 8 {
   return locale.trim().toLowerCase().startsWith('zh') ? 8 : 7;
 }
 
+/** How the altar's death day should recur. Empty = legacy (solar or lunar). */
+export type MemorialDateCalendar = '' | 'lunar' | 'solar';
+
+/**
+ * Whether a memorial falls on a civil day.
+ *
+ * - `lunar`: only the âm lịch month/day (giỗ). The stored deathYmd is the
+ *   solar civil day of that lunar date in the death year — e.g. lunar 20/10
+ *   2001 → 2001-12-04 — so matching solar 4/12 every year would be wrong.
+ * - `solar`: only Gregorian month/day.
+ * - empty / unknown: either (legacy altars without dateCalendar).
+ */
 export function memorialOccursOnYmd(
   deathYmd: string,
   onYmd: string,
   locale = 'vi',
+  dateCalendar: MemorialDateCalendar | null | undefined = '',
 ): boolean {
   const death = parseYmd(deathYmd);
   const on = parseYmd(onYmd);
   if (!death || !on) return false;
-  if (death.m === on.m && death.d === on.d) return true;
+  const cal =
+    dateCalendar === 'lunar' || dateCalendar === 'solar' ? dateCalendar : '';
+  const solarMatch = death.m === on.m && death.d === on.d;
+  if (cal === 'solar') return solarMatch;
   const tz = lunarTimeZoneHours(locale);
   const deathLunar = solarToLunar(death.d, death.m, death.y, tz);
   const onLunar = solarToLunar(on.d, on.m, on.y, tz);
-  return (
-    deathLunar.day === onLunar.day && deathLunar.month === onLunar.month
-  );
+  const lunarMatch =
+    deathLunar.day === onLunar.day && deathLunar.month === onLunar.month;
+  if (cal === 'lunar') return lunarMatch;
+  return solarMatch || lunarMatch;
 }
 
 export function ymdInTimeZone(now: Date, timeZone: string): string {

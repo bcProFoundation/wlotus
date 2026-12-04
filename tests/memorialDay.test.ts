@@ -21,6 +21,25 @@ describe('memorialOccursOnYmd', () => {
     expect(solarNext).not.toBe(death);
     expect(memorialOccursOnYmd(death, solarNext!, 'vi')).toBe(true);
   });
+
+  it('lunar altars only match âm lịch, not the solar civil anniversary', () => {
+    // Lunar 20/10/2001 → solar 2001-12-04. Dec 4 2026 is lunar 26/10.
+    expect(lunarYmdToSolarYmd('2001-10-20', 7)).toBe('2001-12-04');
+    expect(solarYmdToLunarYmd('2026-12-04', 7)).toBe('2026-10-26');
+    expect(lunarYmdToSolarYmd('2026-10-20', 7)).toBe('2026-11-28');
+    expect(
+      memorialOccursOnYmd('2001-12-04', '2026-12-04', 'vi', 'lunar'),
+    ).toBe(false);
+    expect(
+      memorialOccursOnYmd('2001-12-04', '2026-11-28', 'vi', 'lunar'),
+    ).toBe(true);
+    expect(
+      memorialOccursOnYmd('2001-12-04', '2026-12-04', 'vi', 'solar'),
+    ).toBe(true);
+    expect(
+      memorialOccursOnYmd('2001-12-04', '2026-11-28', 'vi', 'solar'),
+    ).toBe(false);
+  });
 });
 
 describe('time zone civil clock', () => {

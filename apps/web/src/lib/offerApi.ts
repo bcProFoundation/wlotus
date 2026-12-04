@@ -326,6 +326,7 @@ export async function postPushSubscribe(opts: {
     name: string;
     deathYmd: string;
     kind: 'event' | 'person';
+    dateCalendar?: '' | 'lunar' | 'solar';
   }>;
 }): Promise<void> {
   const res = await fetch(apiUrl('/api/push/subscribe'), {

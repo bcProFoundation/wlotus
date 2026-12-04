@@ -27,6 +27,8 @@ export interface RemindAltar {
   name: string;
   deathYmd: string;
   kind: 'event' | 'person';
+  /** When `lunar`, morning ping follows âm lịch only. */
+  dateCalendar?: '' | 'lunar' | 'solar';
 }
 
 interface PushKeys {
@@ -164,8 +166,12 @@ function parseAltar(raw: unknown): RemindAltar | null {
   const name = String(o.name || '').trim().slice(0, 80);
   const deathYmd = String(o.deathYmd || '').trim();
   const kind = o.kind === 'event' ? 'event' : 'person';
+  const dateCalendar =
+    o.dateCalendar === 'lunar' || o.dateCalendar === 'solar'
+      ? o.dateCalendar
+      : '';
   if (!TXID_RE.test(txid) || !name || !YMD_RE.test(deathYmd)) return null;
-  return { txid, name, deathYmd, kind };
+  return { txid, name, deathYmd, kind, dateCalendar };
 }
 
 export function savePushSubscription(body: {
@@ -245,7 +251,16 @@ export function dueRemindersForSub(
   const seen = new Set<string>();
   for (const altar of sub.altars) {
     if (seen.has(altar.txid)) continue;
-    if (!memorialOccursOnYmd(altar.deathYmd, ymd, sub.locale)) continue;
+    if (
+      !memorialOccursOnYmd(
+        altar.deathYmd,
+        ymd,
+        sub.locale,
+        altar.dateCalendar,
+      )
+    ) {
+      continue;
+    }
     const key = `${altar.txid}:${ymd}`;
     if (sent.has(key)) continue;
     seen.add(altar.txid);

@@ -1858,6 +1858,7 @@ export default function App() {
       name,
       a.deathDate,
       g.original.burnTxid,
+      a.dateCalendar,
     );
     return row ? [row] : [];
   });
