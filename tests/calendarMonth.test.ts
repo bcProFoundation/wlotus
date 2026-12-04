@@ -99,6 +99,26 @@ describe('calendarMonth', () => {
     }
   });
 
+  it('does not list a lunar giỗ on the solar civil anniversary', () => {
+    // Cao Lâm Quả: lunar 20/10 → stored solar 2001-12-04.
+    const qua = calendarMemorialFromAltar(
+      'Ông Cao Lâm Quả',
+      '2001-12-04',
+      'a'.repeat(64),
+      'lunar',
+    )!;
+    const dec = buildSolarMonthGrid(2026, 12, 'vi', new Date(2026, 11, 4));
+    const today = dec.find(d => d.ymd === '2026-12-04')!;
+    expect(today.lunar.day).toBe(26);
+    expect(today.lunar.month).toBe(10);
+    expect(memorialOnYmd(qua, today, 'vi')).toBe(false);
+    const nov = buildSolarMonthGrid(2026, 11, 'vi', new Date(2026, 10, 1));
+    const lunarHit = nov.find(d => d.ymd === '2026-11-28')!;
+    expect(lunarHit.lunar.day).toBe(20);
+    expect(lunarHit.lunar.month).toBe(10);
+    expect(memorialOnYmd(qua, lunarHit, 'vi')).toBe(true);
+  });
+
   it('lists month specials from the selected day onward', () => {
     const early = stubSpecial('2026-08-05');
     early.name = 'Early';

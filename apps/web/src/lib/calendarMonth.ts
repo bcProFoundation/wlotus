@@ -10,6 +10,10 @@ import {
   solarYmdInMonthlyLunar,
   type MonthlyLunarSpec,
 } from '../../../../src/lib/lunarCalendar.js';
+import {
+  memorialOccursOnYmd,
+  type MemorialDateCalendar,
+} from '../../../../src/lib/memorialDay.js';
 import { solarToLunar, type LunarDate } from './lunarCalendar.js';
 import type { TempleSpecialProfileUi } from './specialsUi.js';
 
@@ -504,6 +508,8 @@ export interface CalendarMemorial {
   name: string;
   deathYmd: string;
   parentTxid: string;
+  /** When `lunar`, only âm lịch giỗ — not the solar civil anniversary. */
+  dateCalendar?: MemorialDateCalendar;
 }
 
 const CALENDAR_TXID_RE = /^[0-9a-f]{64}$/;
@@ -528,6 +534,7 @@ export function calendarMemorialFromAltar(
   name: string,
   deathYmd: string,
   parentTxid: string,
+  dateCalendar: MemorialDateCalendar | null | undefined = '',
 ): CalendarMemorial | null {
   const death = deathYmd.trim();
   const txid = parentTxid.trim().toLowerCase();
@@ -535,7 +542,9 @@ export function calendarMemorialFromAltar(
   if (!isValidGregorianYmd(death) || !CALENDAR_TXID_RE.test(txid) || !label) {
     return null;
   }
-  return { name: label, deathYmd: death, parentTxid: txid };
+  const cal =
+    dateCalendar === 'lunar' || dateCalendar === 'solar' ? dateCalendar : '';
+  return { name: label, deathYmd: death, parentTxid: txid, dateCalendar: cal };
 }
 
 function catalogYearFromSpecial(special: TempleSpecialProfileUi): number {
@@ -626,18 +635,18 @@ export function excludeSpecialDuplicateMemorials(
   return memorials.filter(m => !memorialDuplicatesSpecial(m, specials));
 }
 
-/** Lunar giỗ or solar death anniversary falls on this grid day. */
+/** Lunar giỗ and/or solar death anniversary falls on this grid day. */
 export function memorialOnYmd(
   memorial: CalendarMemorial,
   day: CalendarDay,
   locale: string,
 ): boolean {
-  const p = parseYmd(memorial.deathYmd);
-  if (!p || !isValidGregorianYmd(memorial.deathYmd)) return false;
-  if (p.m === day.solarM && p.d === day.solarD) return true;
-  const deathLunar = solarToLunar(p.d, p.m, p.y, lunarTimeZone(locale));
-  return (
-    deathLunar.day === day.lunar.day && deathLunar.month === day.lunar.month
+  if (!isValidGregorianYmd(memorial.deathYmd)) return false;
+  return memorialOccursOnYmd(
+    memorial.deathYmd,
+    day.ymd,
+    locale,
+    memorial.dateCalendar,
   );
 }
 

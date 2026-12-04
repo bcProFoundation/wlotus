@@ -108,6 +108,8 @@ export interface RemindAltar {
   name: string;
   deathYmd: string;
   kind: 'event' | 'person';
+  /** When `lunar`, morning ping follows âm lịch only. */
+  dateCalendar?: '' | 'lunar' | 'solar';
 }
 
 /** Dated altars still in Recent that can get a morning giỗ / event ping. */
@@ -139,11 +141,16 @@ export function remindAltarsFromOffers(
       (altar?.name || '').trim()
     ).slice(0, 80);
     if (!name) continue;
+    const dateCalendar =
+      altar?.dateCalendar === 'lunar' || altar?.dateCalendar === 'solar'
+        ? altar.dateCalendar
+        : '';
     out.push({
       txid,
       name,
       deathYmd,
       kind: altarIsEvent(altar) || festivalReminderName(name) ? 'event' : 'person',
+      dateCalendar,
     });
   }
   return out.slice(0, 40);
